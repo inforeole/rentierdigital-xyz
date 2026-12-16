@@ -20,7 +20,8 @@ export default defineConfig({
         !page.includes("/test-avif") &&
         !page.includes("/wizard-links") &&
         !page.includes("/go/") &&
-        !page.includes("/medium-import/"),
+        !page.includes("/medium-import/") &&
+        !/^\/vibe-coding\/review\/?$/.test(new URL(page).pathname),
     }),
   ],
   vite: {
