@@ -1,4 +1,4 @@
-// Repris de ~/dv/ecom/shared/umami.ts (commit 9f81f764f) : reporter ici ses corrections.
+// Repris de ~/dv/ecom/shared/umami.ts (commit 9f81f764f), avec `cleanCss` en plus : reporter ici ses corrections.
 /** Les pages et noms d'événement viennent des listes fermées du site. */
 export interface Interaction { name: string; data?: Record<string, string> }
 export interface Permissions { analytics: boolean; replay: boolean }
@@ -13,6 +13,12 @@ interface CollectorOptions {
 const object = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 const layout = /^(?:id|class|hidden|open|role|type|disabled|dir|lang|aria-(?:expanded|pressed|hidden)|width|height|viewBox|fill|stroke|d|transform|rr_width|rr_height|_cssText|data-astro-cid-[a-z0-9]+)$/u;
 
+/** Une feuille de style peut porter des adresses et du texte affiché, par exemple celle d'une extension du navigateur. */
+const cleanCss = (css: unknown): unknown => typeof css !== "string" ? css : css
+  .replace(/@import[^;]*;?/giu, "")
+  .replace(/url\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:\\.|[^)\\])*)\s*\)/giu, "none")
+  .replace(/(content\s*:\s*)[^;}"']*(?:(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')[^;}"']*)+/giu, '$1""');
+
 /** rrweb masque le texte mais conserve par défaut URL, attributs, mutations et valeurs des contrôles. */
 export function filterRecording(event: unknown, page: string): unknown {
   if (!object(event) || !object(event.data)) return null;
@@ -25,9 +31,10 @@ export function filterRecording(event: unknown, page: string): unknown {
     const out: Record<string, unknown> = {};
     for (const [k, child] of Object.entries(value)) {
       if (k === "attributes" && object(child)) {
-        out[k] = Object.fromEntries(Object.entries(child).filter(([attr]) => layout.test(attr)));
+        out[k] = Object.fromEntries(Object.entries(child).filter(([attr]) => layout.test(attr))
+          .map(([attr, content]) => [attr, attr === "_cssText" ? cleanCss(content) : content]));
       } else if (k === "textContent" || k === "text" || k === "value") {
-        out[k] = value.isStyle === true ? child : "•••";
+        out[k] = value.isStyle === true ? cleanCss(child) : "•••";
       } else if (!["href", "src", "url"].includes(k)) out[k] = clean(child);
     }
     return out;

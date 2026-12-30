@@ -60,6 +60,15 @@ test("le replay ne garde ni texte, ni saisie, ni adresse, y compris dans les mut
   expect(payload).toContain("card");
 });
 
+test("les styles du replay perdent leurs adresses et leurs textes, pas leur mise en page", () => {
+  const css = `@import "https://private.example/a;b.css";@import url(private.css);.a{color:red;background:url("private)1.png") no-repeat;content:"pri\\"vate; }"}`
+    + `.b::after{--tw-content:'private';content:"x" counter(n) "private";width:2px}.c{background:url(private.png),url('private')}[type="text"]{height:3px}`;
+  const event = { type: 2, data: { node: { attributes: { _cssText: css }, childNodes: [{ isStyle: true, textContent: css }] } } };
+  const output = JSON.stringify(filterRecording(event, "https://rentierdigital.xyz/"));
+  expect(output).not.toMatch(/private|vate|url\(|@import/u);
+  for (const kept of ["color:red", "width:2px", "height:3px"]) expect(output.split(kept)).toHaveLength(3);
+});
+
 test("le collecteur respecte refus, mesure seule, replay et retrait", async () => {
   const requests: string[] = [];
   let consent = { ...none };
