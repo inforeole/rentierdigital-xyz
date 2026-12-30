@@ -3,6 +3,8 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import NewsletterPopup from "../components/NewsletterPopup.astro";
+import AnalyticsConsent from "../components/AnalyticsConsent.astro";
+import { measuredPage } from "../lib/measured-pages";
 import "../styles/global.css";
 
 interface Props {
@@ -18,21 +20,19 @@ interface Props {
   hreflangLinks?: { lang: string; url: string }[];
   preloadImage?: string;
   hideNewsletterPopup?: boolean;
+  /** Titre, slug et tags d'un article : ils écartent les sujets sensibles de la mesure. */
+  topics?: (string | undefined)[];
 }
 
 const props = Astro.props;
 const htmlLang = props.lang || "en";
+const page = measuredPage(Astro.url.pathname, props.topics);
 ---
 
 <!doctype html>
 <html lang={htmlLang} class="dark">
   <head>
     <BaseHead {...props} />
-    <script
-      defer
-      data-domain="rentierdigital.xyz"
-      data-api="/api/event"
-      src="/js/script.js"></script>
   </head>
   <body class="min-h-screen bg-[#0a0a0a] text-neutral-200 antialiased">
     <Header />
@@ -41,5 +41,6 @@ const htmlLang = props.lang || "en";
     </main>
     <Footer />
     {!props.hideNewsletterPopup && <NewsletterPopup />}
+    <AnalyticsConsent page={page} />
   </body>
 </html>

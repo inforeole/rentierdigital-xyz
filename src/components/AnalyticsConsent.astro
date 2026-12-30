@@ -1,0 +1,61 @@
+---
+import { createTrackedAffiliateSiteConfig } from "../../scripts/affiliate/vendor/trackedAffiliateObfuscation";
+
+/** `page` ouvre la question et autorise la mesure ; sans lui, seul le bouton du pied de page ouvre le bandeau. */
+interface Props { page: string | null }
+const { page } = Astro.props;
+const affiliate = `[${createTrackedAffiliateSiteConfig("rentierdigital.xyz").controlAttribute}]`;
+const main = "min-h-11 cursor-pointer rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-neutral-200";
+const quiet = "min-h-11 cursor-pointer rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-neutral-200 transition-colors hover:border-white/50 max-sm:col-span-2";
+const option = "flex cursor-pointer gap-3 rounded-lg border border-white/10 bg-white/5 p-3 has-disabled:cursor-not-allowed has-disabled:opacity-60";
+---
+
+<section
+  data-consent
+  data-consent-page={page ?? undefined}
+  data-affiliate={affiliate}
+  data-pagefind-ignore
+  aria-labelledby="consent-title"
+  tabindex="-1"
+  hidden
+  class="fixed inset-x-0 bottom-3 z-60 mx-auto max-h-[calc(100dvh-1.5rem)] w-[min(44rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-[#161616] p-5 text-sm leading-relaxed text-neutral-300 shadow-2xl print:hidden"
+>
+  <div class="mb-2 flex items-start justify-between gap-4">
+    <h2 id="consent-title" class="text-lg font-bold text-white">Can we measure your visit?</h2>
+    <button type="button" data-consent-close aria-label="Close settings" hidden class="-mr-2 -mt-2 size-11 flex-none cursor-pointer text-2xl leading-none text-neutral-400 hover:text-white">×</button>
+  </div>
+  <p>
+    We would like to measure visits and clicks, and record visits with all text hidden, to improve this site.
+    Neither starts unless you agree. You can change your choice at the bottom of the page at any time.
+    <a href="/legal#analytics" class="text-blue-400 underline">Read the privacy policy</a>
+  </p>
+  <div data-consent-options role="group" aria-label="Your choice" hidden class="mt-4 grid gap-2">
+    <label class={option}>
+      <input type="checkbox" data-consent-analytics autocomplete="off" aria-describedby="consent-analytics" class="mt-0.5 size-5 flex-none accent-blue-500" />
+      <span><strong class="text-white">Measure visits and clicks</strong><span id="consent-analytics" class="block text-neutral-400">We see which pages and buttons people use. We never collect what you type.</span></span>
+    </label>
+    <label class={option}>
+      <input type="checkbox" data-consent-replay autocomplete="off" disabled aria-describedby="consent-replay" class="mt-0.5 size-5 flex-none accent-blue-500" />
+      <span><strong class="text-white">Record visits</strong><span id="consent-replay" class="block text-neutral-400">We can replay mouse movements, clicks and scrolling. Text is hidden and forms are left out. This needs measurement to be on.</span></span>
+    </label>
+  </div>
+  <div class="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+    <button type="button" data-consent-reject class={main}>Reject all</button>
+    <button type="button" data-consent-accept class={main}>Accept all</button>
+    <button type="button" data-consent-choose class={quiet}>Choose</button>
+    <button type="button" data-consent-save hidden class={quiet}>Save my choice</button>
+  </div>
+</section>
+<p data-consent-status role="status" class="pointer-events-none fixed inset-x-0 bottom-4 z-60 mx-auto w-fit max-w-[95vw] rounded-full bg-white px-5 py-3 text-sm text-black empty:hidden print:hidden"></p>
+
+<style is:global>
+  html:has([data-consent]:not([hidden])) { scroll-padding-bottom: calc(var(--consent-height, 0px) + 1.5rem); }
+  body:has([data-consent]:not([hidden])) { padding-bottom: calc(var(--consent-height, 0px) + 1.5rem); }
+</style>
+
+<script>
+  import { setupConsent } from "../lib/consent.ts";
+  import { measure } from "../lib/measure.ts";
+  setupConsent();
+  measure();
+</script>

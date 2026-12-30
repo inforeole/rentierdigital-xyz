@@ -298,6 +298,7 @@ const latest = articles.slice(1, 21);
         sidebar.style.top = (endTop + 240 + 32) + 'px';
         sidebar.style.zIndex = '10';
         sidebar.style.opacity = '0';
+        sidebar.style.pointerEvents = 'none';
         sidebar.style.transition = 'opacity 0.3s';
       }
 
@@ -306,7 +307,11 @@ const latest = articles.slice(1, 21);
         // Show canvas + book promo only when scroll-section is at the top
         const visible = (rect.top <= endTop && rect.bottom > window.innerHeight) ? '1' : '0';
         canvasDesktop.style.opacity = visible;
-        if (sidebar) sidebar.style.opacity = visible;
+        if (sidebar) {
+          sidebar.style.opacity = visible;
+          // Invisible, il recouvrirait encore les liens du pied de page.
+          sidebar.style.pointerEvents = visible === '1' ? 'auto' : 'none';
+        }
 
         const scrollTop = Math.max(0, -rect.top);
         const maxScroll = section!.offsetHeight - window.innerHeight;
