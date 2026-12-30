@@ -8,7 +8,7 @@ const click = { type: "event", payload: { ...view.payload, name: "page_open", da
 const replay = { type: "record", payload: { website, timestamp: 1, events: [{ type: 4, timestamp: 1, data: { href: ORIGIN + "/blog" } }] } };
 const saved = { url: process.env.UMAMI_RELAY_URL, token: process.env.UMAMI_RELAY_TOKEN };
 const realFetch = globalThis.fetch;
-const upstream = mock((_url: string, _init: RequestInit): Promise<Response> => Promise.resolve(Response.json({ cache: "next", sessionId: "hidden" })));
+const upstream = mock<(url: string, init: RequestInit) => Promise<Response>>(() => Promise.resolve(Response.json({ cache: "next", sessionId: "hidden" })));
 
 function request(body: unknown, headers: Record<string, string | null> = {}, path = "/api/u-92f8b1/send", method = "POST"): Request {
   const all = new Headers({ origin: ORIGIN, "content-type": "application/json", "user-agent": "Mozilla/5.0", cookie: "secret=1",

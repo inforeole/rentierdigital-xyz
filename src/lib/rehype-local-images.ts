@@ -6,7 +6,7 @@ import type { Root, Element, Parent } from "hast";
 function imageExtension(src: string): string | undefined {
   try {
     const pathname = src.startsWith("http") ? new URL(src).pathname : src;
-    return pathname.match(/\.([^.\/]+)$/)?.[1].toLowerCase();
+    return pathname.match(/\.([^./]+)$/)?.[1].toLowerCase();
   } catch {
     return undefined;
   }
