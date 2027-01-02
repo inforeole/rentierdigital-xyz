@@ -59,7 +59,7 @@ if (typeof window !== "undefined") {
 }
 
 export function setupConsent(): void {
-  const panel = document.querySelector<HTMLElement>("[data-consent]");
+  const panel = document.querySelector<HTMLDialogElement>("[data-consent]");
   const analytics = panel?.querySelector<HTMLInputElement>("[data-consent-analytics]");
   const replay = panel?.querySelector<HTMLInputElement>("[data-consent-replay]");
   const options = panel?.querySelector<HTMLElement>("[data-consent-options]");
@@ -81,9 +81,6 @@ export function setupConsent(): void {
     replay.checked = consent.replay;
     follow();
   };
-  const reserve = (): void => {
-    document.documentElement.style.setProperty("--consent-height", panel.hidden ? "0px" : `${String(panel.offsetHeight)}px`);
-  };
   const expand = (open: boolean): void => {
     options.hidden = save.hidden = !open;
     choose.hidden = open;
@@ -94,12 +91,13 @@ export function setupConsent(): void {
     close.hidden = asks && !store.decided();
     status.textContent = "";
     panel.hidden = false;
-    reserve();
+    if (!panel.open) panel.showModal();
+    panel.focus({ preventScroll: true });
   };
   const hide = (): void => {
     const focused = panel.contains(document.activeElement);
+    panel.close();
     panel.hidden = true;
-    reserve();
     if (focused) opener.focus({ preventScroll: true });
   };
   const announce = (): void => {
@@ -119,15 +117,19 @@ export function setupConsent(): void {
   };
 
   analytics.addEventListener("change", follow);
-  choose.addEventListener("click", () => { expand(true); reserve(); analytics.focus(); });
+  choose.addEventListener("click", () => { expand(true); analytics.focus(); });
   save.addEventListener("click", () => { decide({ analytics: analytics.checked, replay: replay.checked }); });
   close.addEventListener("click", hide);
   opener.addEventListener("click", () => { show(true); panel.focus(); });
-  panel.addEventListener("keydown", (event) => { if (event.key === "Escape" && !close.hidden) hide(); });
+  panel.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    if (!close.hidden) hide();
+  });
+  // Escape belongs to the active dialog, not the newsletter behind it.
+  panel.addEventListener("keydown", (event) => { if (event.key === "Escape") event.stopPropagation(); });
   for (const [selector, allowed] of [["[data-consent-reject]", false], ["[data-consent-accept]", true]] as const) {
     panel.querySelector(selector)?.addEventListener("click", () => { decide({ analytics: allowed, replay: allowed }); });
   }
-  window.addEventListener("resize", reserve);
   window.addEventListener("storage", ({ key }) => { if (key === KEY || key === null) sync(); });
   // Une page restaurée depuis le cache avant/arrière n'a pas reçu les changements des autres onglets.
   window.addEventListener("pageshow", ({ persisted }) => { if (persisted) { announce(); sync(); } });
